@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SmartRail ETA | Train Tracking Dashboard</title>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+<header>
+    <div class="brand">
+        SmartRail <span>ETA</span>
+    </div>
+
+    <div class="online">
+        <span class="live-dot"></span>
+        DEMO SIMULATION ACTIVE
+    </div>
+</header>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-lg-8">
+        <h2 class="fw-bold">Smart Train Tracking System</h2>
+
+        <p class="subheading">
+            Monitor train location, route, speed, congestion
+            and estimated arrival delays through an interactive dashboard.
+        </p>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="subheading">SELECTED TRAIN</div>
+
+            <h2 class="blue fw-bold mb-1" id="displayTrain">12555</h2>
+
+            <div id="trainRoute" class="subheading">
+                New Delhi → Varanasi
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- TRAIN SEARCH -->
+
+<div class="card-custom mb-4">
+
+    <div class="heading mb-3">Search Train</div>
+
+    <div class="row g-3 align-items-end">
+
+        <div class="col-md-8">
+            <label class="form-label subheading">
+                Enter Train Number
+            </label>
+
+            <input type="text"
+            id="trainSearch"
+            class="form-control"
+            placeholder="Example: 12555 or 12556">
+        </div>
+
+        <div class="col-md-4">
+            <button class="btn-search w-100"
+            onclick="searchTrain()">
+                Search Train
+            </button>
+        </div>
+
+    </div>
+
+    <div id="searchMessage" class="mt-3 subheading">
+        Available demo trains: 12555 and 12556
+    </div>
+
+</div>
+
+<!-- LIVE METRICS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3 col-6">
+        <div class="metric-card">
+            <div class="metric-title">LIVE SPEED</div>
+            <div class="metric-value blue">
+                <span id="speedValue">68</span>
+            </div>
+            <small class="subheading">km/h</small>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+        <div class="metric-card">
+            <div class="metric-title">ESTIMATED ARRIVAL</div>
+            <div class="metric-value green">
+                <span id="etaValue">--</span>
+            </div>
+            <small class="subheading">minutes remaining</small>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+        <div class="metric-card">
+            <div class="metric-title">EXPECTED DELAY</div>
+            <div class="metric-value orange">
+                +<span id="delayValue">--</span>
+            </div>
+            <small class="subheading">minutes</small>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+        <div class="metric-card">
+            <div class="metric-title">CONGESTION</div>
+            <div class="metric-value red" id="congestionValue">LOW</div>
+            <small class="subheading">Route traffic level</small>
+        </div>
+    </div>
+
+</div>
+
+<!-- MAP AND LOCATION -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-8">
+        <div class="card-custom">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="heading">Live Train Route Map</div>
+
+                <span class="blue small">
+                    <span class="live-dot"></span>
+                    Tracking
+                </span>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="map-legend">
+
+                <span>
+                    <i class="legend-dot" style="background:#00e676"></i>
+                    Train Location
+                </span>
+
+                <span>
+                    <i class="legend-dot" style="background:#00d2ff"></i>
+                    Route
+                </span>
+
+                <span>
+                    <i class="legend-dot" style="background:#ff9100"></i>
+                    Upcoming Station
+                </span>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-custom">
+
+            <div class="heading">Current Train Location</div>
+
+            <p class="subheading mb-3">
+                Simulated GPS coordinates
+            </p>
+
+            <div class="location-text">
+
+                <div class="mb-3">
+                    <small class="subheading">CURRENT AREA</small>
+                    <h5 class="text-white mt-1" id="currentArea">
+                        Starting Location
+                    </h5>
+                </div>
+
+                <div class="mb-3">
+                    <small class="subheading">LATITUDE</small>
+                    <h5 id="latitude" class="blue mt-1">--</h5>
+                </div>
+
+                <div class="mb-3">
+                    <small class="subheading">LONGITUDE</small>
+                    <h5 id="longitude" class="blue mt-1">--</h5>
+                </div>
+
+                <div class="mb-3">
+                    <small class="subheading">NEXT STATION</small>
+                    <h5 id="nextStation" class="text-white mt-1">--</h5>
+                </div>
+
+                <div class="mb-3">
+                    <small class="subheading">LAST UPDATE</small>
+                    <h6 id="lastUpdate" class="text-white mt-1">--</h6>
+                </div>
+
+                <button class="btn-refresh w-100 mt-2"
+                onclick="toggleSimulation()"
+                id="pauseButton">
+                    Pause Simulation
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- CONGESTION AND DELAY -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+        <div class="card-custom">
+
+            <div class="heading">Live Route Congestion</div>
+
+            <p class="subheading mb-4">
+                Current simulated traffic conditions
+            </p>
+
+            <div class="congestion-box">
+
+                <div class="d-flex justify-content-between">
+                    <span>Traffic Level</span>
+
+                    <strong id="congestionLabel" class="green">
+                        LOW
+                    </strong>
+                </div>
+
+                <div class="congestion-bar" id="congestionBar">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <p class="subheading mt-3 mb-0"
+                id="congestionDescription">
+                    Normal traffic conditions.
+                </p>
+
+            </div>
+
+            <div class="delay-row mt-3">
+                <span>Current Speed</span>
+                <strong id="congestionSpeed">68 km/h</strong>
+            </div>
+
+            <div class="delay-row">
+                <span>Route Status</span>
+                <strong class="green" id="routeStatus">Normal</strong>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-custom">
+
+            <div class="heading">Latency & Delay Information</div>
+
+            <p class="subheading mb-3">
+                Estimated delay analysis
+            </p>
+
+            <div class="delay-row">
+                <span>Travel Time Remaining</span>
+                <strong id="remainingTime">-- min</strong>
+            </div>
+
+            <div class="delay-row">
+                <span>Expected Arrival Delay</span>
+                <strong class="orange" id="arrivalDelay">-- min</strong>
+            </div>
+
+            <div class="delay-row">
+                <span>Signal Delay</span>
+                <strong id="signalDelay">-- min</strong>
+            </div>
+
+            <div class="delay-row">
+                <span>Congestion Impact</span>
+                <strong id="trafficImpact">-- min</strong>
+            </div>
+
+            <div class="delay-row">
+                <span>Prediction Updated</span>
+                <strong id="predictionUpdate">--</strong>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- STATION LIST -->
+
+<div class="card-custom mb-4">
+
+    <div class="heading">Route & Upcoming Stations</div>
+
+    <p class="subheading">
+        Track the train's journey through its stations.
+    </p>
+
+    <div class="station-list" id="stationList"></div>
+
+</div>
+
+<!-- DISCLAIMER -->
+
+<div class="notice">
+
+    <strong>Important:</strong>
+
+    This is a frontend demonstration using simulated
+    train movement, speed, congestion and delay values.
+    The displayed coordinates and train information are
+    not connected to actual railway GPS or official railway
+    operational systems. Real-time tracking requires a
+    verified railway data API or GPS data source.
+
+</div>
+
+<footer>
+    SmartRail ETA | Smart Train Monitoring Dashboard
+    <br>
+    Academic Project Demonstration
+</footer>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
